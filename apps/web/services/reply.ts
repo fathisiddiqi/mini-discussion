@@ -1,5 +1,6 @@
 import { httpClient, HttpResponse } from "@/lib/httpclient";
 import { queryClient } from "@/lib/queryclient";
+import { useAuthState } from "@/store/auth";
 import { createReplySchema, ReplyResponse } from "@repo/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import z from "zod";
@@ -14,6 +15,7 @@ export const getRepliesByDiscussionId = async (id: number) => {
 
 export const createReply = async (
   id: number,
+  token: string,
   data: z.infer<typeof createReplySchema>
 ) => {
   const result = await httpClient.post<HttpResponse<ReplyResponse>>(
@@ -21,7 +23,7 @@ export const createReply = async (
     data,
     {
       headers: {
-        Authorization: `Bearer ${window.localStorage.getItem("authToken")}`,
+        Authorization: `Bearer ${token}`,
       },
     }
   );
@@ -30,6 +32,8 @@ export const createReply = async (
 };
 
 export const useCreateReply = () => {
+  const token = useAuthState((state) => state.token);
+
   return useMutation({
     mutationKey: ["createReply"],
     mutationFn: ({
@@ -38,7 +42,7 @@ export const useCreateReply = () => {
     }: {
       id: number;
       data: z.infer<typeof createReplySchema>;
-    }) => createReply(id, data),
+    }) => createReply(id, token, data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({
         queryKey: ["getRepliesOfDiscussions", data.discussionId],

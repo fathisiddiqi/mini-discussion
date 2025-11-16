@@ -7,6 +7,7 @@ import {
 } from "@repo/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryclient";
+import { useAuthState } from "@/store/auth";
 
 export const getDiscussions = async (): Promise<
   z.infer<typeof discussionsResponseSchema>
@@ -20,13 +21,14 @@ export const getDiscussions = async (): Promise<
 };
 
 export const createDiscussion = async (
+  token: string,
   payload: z.infer<typeof createDiscussionSchema>
 ) => {
   const res = await httpClient.post<
     HttpResponse<z.infer<typeof discussionResponseSchema>>
   >("/discussions", payload, {
     headers: {
-      Authorization: `Bearer ${window.localStorage.getItem("authToken")}`,
+      Authorization: `Bearer ${token}`,
     },
   });
 
@@ -34,10 +36,12 @@ export const createDiscussion = async (
 };
 
 export const useCreateDiscussion = () => {
+  const token = useAuthState((state) => state.token);
+
   return useMutation({
     mutationKey: ["createDiscussion"],
     mutationFn: (content: string) =>
-      createDiscussion({
+      createDiscussion(token, {
         content: content,
       }),
     onSuccess: () => {
