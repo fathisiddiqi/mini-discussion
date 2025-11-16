@@ -51,3 +51,29 @@ pnpm run db:generate
 ```bash
 pnpm run db:migrate
 ```
+
+## Deployment Setup
+
+1. run deploy script
+
+```bash
+pnpm run deploy
+```
+
+2. set up .env for db migration
+
+```bash
+mv .env.example .env
+```
+
+3. setup the CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_DATABASE_ID, CLOUDFLARE_D1_TOKEN
+
+- get CLOUDFLARE_ACCOUNT_ID from dashboard link of cloudflare for example: https://dash.cloudflare.com/account-id-xxxxxxxx
+- get CLOUDFLARE_DATABASE_ID from d1 id
+- get CLOUDFLARE_D1_TOKEN from https://dash.cloudflare.com/profile/api-tokens and set up for d1 READ and WRITE
+
+4. run db migration
+
+```bash
+pnpm run db:deploy
+```

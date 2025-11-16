@@ -43,15 +43,22 @@ export default function Home() {
       </div>
 
       <div className="mx-auto w-3/4 space-y-8">
-        {discussions?.map((discusion) => (
-          <DiscussionCard
-            key={discusion.id}
-            id={discusion.id}
-            createdByName={discusion.createdBy.name}
-            createdAt={discusion.createdAt}
-            content={discusion.content}
-          />
-        ))}
+        {discussions && discussions?.length > 0 ? (
+          discussions?.map((discusion) => (
+            <DiscussionCard
+              key={discusion.id}
+              id={discusion.id}
+              createdByName={discusion.createdBy.name}
+              createdAt={discusion.createdAt}
+              content={discusion.content}
+            />
+          ))
+        ) : (
+          <div className="text-center pt-20">
+            No discussion provided. Please create a new threads for start
+            discussion!
+          </div>
+        )}
       </div>
     </div>
   );

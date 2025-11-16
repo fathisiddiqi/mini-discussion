@@ -30,3 +30,19 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8787
 ```
 
 5. run project at `http://localhost:3000`
+
+## Deployment Setup
+
+1. setup .env.production
+
+```bash
+mv env.example .env.production
+```
+
+2. populate the api base url with live version
+
+3. run deployment script
+
+```bash
+pnpm run deploy
+```
