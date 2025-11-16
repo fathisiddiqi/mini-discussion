@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginSchema } from "@repo/schema";
+import { registerSchema } from "@repo/schema";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -22,15 +22,15 @@ const Register = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema),
+  } = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
       password: "",
     },
   });
 
-  const handleLogin = (data: z.infer<typeof loginSchema>) => {
+  const handleRegister = (data: z.infer<typeof registerSchema>) => {
     registerMutation.mutate(data, {
       onSuccess: () => {
         router.push("/");
@@ -46,7 +46,7 @@ const Register = () => {
       <Navbar />
 
       <Card className="w-2/4 mx-auto">
-        <form onSubmit={handleSubmit(handleLogin)}>
+        <form onSubmit={handleSubmit(handleRegister)}>
           <CardContent className="flex flex-col gap-6">
             <div>Register a new account</div>
             <div>

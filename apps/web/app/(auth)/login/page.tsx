@@ -4,31 +4,86 @@ import Navbar from "@/components/common/navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useLogin } from "@/services/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from "@repo/schema";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import z from "zod";
 
 const Login = () => {
+  const loginMutation = useLogin();
+  const router = useRouter();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const handleLogin = (data: z.infer<typeof loginSchema>) => {
+    loginMutation.mutate(data, {
+      onSuccess: () => {
+        router.push("/");
+      },
+    });
+  };
+
   return (
     <div className="flex flex-col gap-10 pb-20">
       <Navbar />
 
-      <Card className="w-1/4 mx-auto">
-        <CardContent className="flex flex-col gap-4">
-          <div>Login to your account</div>
-          <div>
-            <div>Username</div>
-            <Input type="text" placeholder="username" />
-          </div>
-          <div>
-            <div>Password</div>
-            <Input type="password" placeholder="password" />
-          </div>
-          <Button className="w-full cursor-pointer">Login</Button>
-          <Link href="/register">
-            <Button variant="outline" className="w-full cursor-pointer">
-              Register
-            </Button>
-          </Link>
-        </CardContent>
+      <Card className="w-2/4 mx-auto">
+        <form onSubmit={handleSubmit(handleLogin)}>
+          <CardContent className="flex flex-col gap-6">
+            <div>Register a new account</div>
+            <div>
+              <Label htmlFor="username">Username</Label>
+              <Input
+                type="text"
+                placeholder="username"
+                {...register("username")}
+              />
+              {errors.username && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.username.message}
+                </p>
+              )}
+            </div>
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <Input
+                type="password"
+                placeholder="password"
+                {...register("password")}
+              />
+              {errors.password && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Button type="submit" className="w-full cursor-pointer">
+                Login
+              </Button>
+
+              <Link href="/register">
+                <Button variant="outline" className="w-full cursor-pointer">
+                  Register
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </form>
       </Card>
     </div>
   );

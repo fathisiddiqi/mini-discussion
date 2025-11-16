@@ -10,3 +10,9 @@ export type HttpResponse<TData> = {
   items: object;
   data: TData;
 };
+
+export type ErrorResponse = {
+  err: string;
+  message: string;
+  items: object;
+};
