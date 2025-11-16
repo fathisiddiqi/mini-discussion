@@ -1,6 +1,6 @@
 import { Context } from "hono";
 import { HttpContext, Pagination } from "./types";
-import { BadRequestError, NotFoundError } from "./error";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./error";
 import z, { ZodError } from "zod";
 
 const buildValidationError = (err: ZodError): object | undefined => {
@@ -28,6 +28,10 @@ export const errorResponse = (c: Context<HttpContext>, err: Error) => {
     errName = err.name;
     message = err.message;
     code = 404;
+  } else if (err instanceof UnauthorizedError) {
+    errName = err.name;
+    message = err.message;
+    code = 401;
   }
 
   c.var.logger.error(err);

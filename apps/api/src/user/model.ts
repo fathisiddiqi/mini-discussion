@@ -13,3 +13,12 @@ export const getByUsername = async (
 
   return result;
 };
+
+export const create = async (
+  db: DrizzleD1Database<typeof dbSchema>,
+  user: dbSchema.User
+) => {
+  const result = await db.insert(userTable).values(user).returning();
+
+  return result[0];
+};

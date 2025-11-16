@@ -13,7 +13,7 @@ app.use(loggerMiddleware);
 app.use(dbMiddleware);
 
 app.get("/", (c) => {
-  return c.text("Hello Blog API!");
+  return c.text("Hello Mini Discussion API!");
 });
 
 const apiV1 = app.basePath("/api/v1");
