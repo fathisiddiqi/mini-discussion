@@ -1,13 +1,18 @@
 import { InferSelectModel, relations } from "drizzle-orm";
 import * as s from "drizzle-orm/sqlite-core";
-import { userTable } from "./user";
+import { User, userTable } from "./user";
+import { Discussion, discussionTable } from "./discussion";
 
 export const replyTable = s.sqliteTable(
   "replies",
   {
     id: s.integer("id").primaryKey({ autoIncrement: true }),
     message: s.text("message").notNull(),
-    parentId: s.integer("parent_id"),
+    discussionId: s
+      .integer("discussion_id")
+      .notNull()
+      .references(() => discussionTable.id),
+    parentId: s.integer("parent_id").references((): any => replyTable.id),
     createdById: s
       .integer("created_by_id")
       .notNull()
@@ -19,7 +24,11 @@ export const replyTable = s.sqliteTable(
   (table) => ({})
 );
 
-export const discussionRelations = relations(replyTable, ({ one }) => ({
+export const replyRelations = relations(replyTable, ({ one, many }) => ({
+  discussion: one(discussionTable, {
+    fields: [replyTable.discussionId],
+    references: [discussionTable.id],
+  }),
   createdBy: one(userTable, {
     fields: [replyTable.createdById],
     references: [userTable.id],
@@ -27,7 +36,17 @@ export const discussionRelations = relations(replyTable, ({ one }) => ({
   parent: one(replyTable, {
     fields: [replyTable.parentId],
     references: [replyTable.id],
+    relationName: "replies",
+  }),
+  childrens: many(replyTable, {
+    relationName: "replies",
   }),
 }));
 
-export type Discussion = InferSelectModel<typeof replyTable>;
+export type Reply = InferSelectModel<typeof replyTable>;
+
+export type ReplyWithRelations = Reply & {
+  createdBy?: User;
+  discussion?: Discussion;
+  parent?: Reply | null;
+};

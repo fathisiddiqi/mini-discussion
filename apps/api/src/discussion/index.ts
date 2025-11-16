@@ -1,13 +1,21 @@
 import { Hono } from "hono";
 import { HttpContext } from "../types";
 import { validator } from "hono/validator";
-import { createDiscussionSchema, discussionResponseSchema } from "@repo/schema";
+import {
+  createDiscussionSchema,
+  createReplySchema,
+  discussionResponseSchema,
+  idSchema,
+} from "@repo/schema";
 import { successResponse } from "../response";
-import { Discussion, User } from "../db/schema";
+import { Discussion, Reply, User } from "../db/schema";
 import z from "zod";
 import * as discussionModel from "./model";
+import * as replyModel from "../reply/model";
 import { jwtMiddleware } from "../middleware";
 import { mapUserToResponse } from "../user";
+import { mapRepliesToResponse, mapReplyToResponse } from "../reply";
+import { ValidationError } from "../error";
 
 const discussionAPI = new Hono<HttpContext>();
 
@@ -50,6 +58,75 @@ discussionAPI.get("/", async (c) => {
     discussions?.map((discussion) => mapDiscussionToResponse(discussion))
   );
 });
+
+discussionAPI.post(
+  "/:id/replies",
+  validator("param", (value, c) => {
+    const parsed = idSchema.safeParse(value);
+    if (!parsed.success) {
+      throw parsed.error;
+    }
+
+    if (!Number(parsed.data.id)) {
+      throw new ValidationError("invalid id params");
+    }
+
+    return parsed.data;
+  }),
+  validator("json", (value, c) => {
+    const parsed = createReplySchema.safeParse(value);
+    if (!parsed.success) {
+      throw parsed.error;
+    }
+
+    return parsed.data;
+  }),
+  jwtMiddleware,
+  async (c) => {
+    const discussion = c.req.valid("param");
+    const body = c.req.valid("json");
+    const currentUser = c.get("currentUser");
+
+    const newReply = await replyModel.create(c.var.db, {
+      discussionId: Number(discussion.id),
+      parentId: body.parentId,
+      message: body.message,
+      createdById: currentUser.id,
+      createdAt: new Date().getTime(),
+      updatedAt: new Date().getTime(),
+    } as Reply);
+
+    const reply = await replyModel.getById(c.var.db, newReply.id);
+
+    return successResponse(c, mapReplyToResponse(reply!));
+  }
+);
+
+discussionAPI.get(
+  "/:id/replies",
+  validator("param", (value, c) => {
+    const parsed = idSchema.safeParse(value);
+    if (!parsed.success) {
+      throw parsed.error;
+    }
+
+    if (!Number(parsed.data.id)) {
+      throw new ValidationError("invalid id params");
+    }
+
+    return parsed.data;
+  }),
+  async (c) => {
+    const discussion = c.req.valid("param");
+
+    const replies = await replyModel.getsByDiscussionId(
+      c.var.db,
+      Number(discussion.id)
+    );
+
+    return successResponse(c, mapRepliesToResponse(replies));
+  }
+);
 
 const mapDiscussionToResponse = (
   discussion: Discussion & {
