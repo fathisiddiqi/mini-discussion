@@ -42,6 +42,15 @@ discussionAPI.post(
   }
 );
 
+discussionAPI.get("/", async (c) => {
+  const discussions = await discussionModel.gets(c.var.db);
+
+  return successResponse(
+    c,
+    discussions?.map((discussion) => mapDiscussionToResponse(discussion))
+  );
+});
+
 const mapDiscussionToResponse = (
   discussion: Discussion & {
     createdBy: User;

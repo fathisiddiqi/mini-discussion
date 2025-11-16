@@ -5,6 +5,9 @@ import { and, eq, isNull } from "drizzle-orm";
 export const gets = async (db: DrizzleD1Database<typeof dbSchema>) => {
   const result = await db.query.discussionTable.findMany({
     where: isNull(dbSchema.discussionTable.deletedAt),
+    with: {
+      createdBy: true,
+    },
   });
 
   return result;
