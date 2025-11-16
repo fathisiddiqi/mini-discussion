@@ -14,6 +14,17 @@ export const getByUsername = async (
   return result;
 };
 
+export const getById = async (
+  db: DrizzleD1Database<typeof dbSchema>,
+  id: number
+) => {
+  const result = await db.query.userTable.findFirst({
+    where: and(eq(userTable.id, id), isNull(userTable.deletedAt)),
+  });
+
+  return result;
+};
+
 export const create = async (
   db: DrizzleD1Database<typeof dbSchema>,
   user: dbSchema.User

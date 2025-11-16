@@ -8,7 +8,7 @@ export const discussionTable = s.sqliteTable(
     id: s.integer("id").primaryKey({ autoIncrement: true }),
     content: s.text("content").notNull(),
     createdById: s
-      .text("created_by_id")
+      .integer("created_by_id")
       .notNull()
       .references(() => userTable.id),
     createdAt: s.integer("createdAt").notNull(),
@@ -19,7 +19,7 @@ export const discussionTable = s.sqliteTable(
 );
 
 export const discussionRelations = relations(discussionTable, ({ one }) => ({
-  user: one(userTable, {
+  createdBy: one(userTable, {
     fields: [discussionTable.createdById],
     references: [userTable.id],
   }),

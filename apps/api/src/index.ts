@@ -5,6 +5,7 @@ import { HttpContext } from "./types";
 import { dbMiddleware, loggerMiddleware } from "./middleware";
 import { errorResponse } from "./response";
 import authAPI from "./auth";
+import discussionAPI from "./discussion";
 
 const app = new Hono<HttpContext>();
 app.use(cors());
@@ -19,6 +20,7 @@ app.get("/", (c) => {
 const apiV1 = app.basePath("/api/v1");
 
 apiV1.route("/auth", authAPI);
+apiV1.route("/discussions", discussionAPI);
 
 app.onError((err, c) => {
   return errorResponse(c as any, err);
