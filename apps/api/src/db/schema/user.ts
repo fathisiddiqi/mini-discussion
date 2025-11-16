@@ -1,5 +1,6 @@
-import { InferSelectModel } from "drizzle-orm";
+import { InferSelectModel, relations } from "drizzle-orm";
 import * as s from "drizzle-orm/sqlite-core";
+import { discussionTable } from "./discussion";
 
 export const userTable = s.sqliteTable(
   "users",
@@ -14,5 +15,9 @@ export const userTable = s.sqliteTable(
   },
   (table) => ({})
 );
+
+export const userRelations = relations(userTable, ({ many }) => ({
+  discussions: many(discussionTable),
+}));
 
 export type User = InferSelectModel<typeof userTable>;
