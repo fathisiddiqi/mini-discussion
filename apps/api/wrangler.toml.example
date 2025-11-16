@@ -1,0 +1,32 @@
+name = "mini-discussion-api-dev"
+main = "src/index.ts"
+compatibility_date = "2025-10-06"
+compatibility_flags = [ "nodejs_compat" ]
+
+[vars]
+APP_ENV="development"
+JWT_SECRET="mini-discussion-secret"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dbname <set empty when local dev>"
+database_id = "db id <set empty when local dev>"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[env.production]
+name = "mini-discussion-api"
+
+[env.production.vars]
+APP_ENV="production"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "blog-db"
+database_id = "234234234234234"
+
+[env.production.observability]
+enabled = true
+head_sampling_rate = 1
