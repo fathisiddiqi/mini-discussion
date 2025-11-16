@@ -12,3 +12,5 @@ export const discussionResponseSchema = z.object({
   createdAt: z.number(),
   updatedAt: z.number(),
 });
+
+export const discussionsResponseSchema = z.array(discussionResponseSchema);
