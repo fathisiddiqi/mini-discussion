@@ -19,7 +19,11 @@ export default function Home() {
   const token = useAuthState((state) => state.token);
 
   const handleCreateDiscussion = () => {
-    createDiscussion.mutate(content);
+    createDiscussion.mutate(content, {
+      onSuccess: () => {
+        setContent("");
+      },
+    });
   };
 
   return (
