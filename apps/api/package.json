@@ -13,16 +13,21 @@
   "dependencies": {
     "@ai-sdk/google": "3.0.0-beta.26",
     "@hono/standard-validator": "^0.1.5",
+    "@repo/schema": "workspace:*",
     "@scalar/hono-api-reference": "^0.9.22",
     "ai": "6.0.0-beta.65",
+    "bcrypt": "^6.0.0",
     "drizzle-orm": "^0.44.6",
     "hono": "^4.9.10",
     "hono-openapi": "^1.1.0",
+    "jsonwebtoken": "^9.0.2",
     "pino": "^10.0.0",
     "uuid": "^13.0.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "drizzle-kit": "^0.31.5",
     "wrangler": "^4.4.0"
   },

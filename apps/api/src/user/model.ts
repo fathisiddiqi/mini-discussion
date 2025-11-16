@@ -1,0 +1,15 @@
+import { DrizzleD1Database } from "drizzle-orm/d1";
+import { userTable } from "../db/schema";
+import * as dbSchema from "../db/schema";
+import { and, eq, isNull } from "drizzle-orm";
+
+export const getByUsername = async (
+  db: DrizzleD1Database<typeof dbSchema>,
+  username: string
+) => {
+  const result = await db.query.userTable.findFirst({
+    where: and(eq(userTable.username, username), isNull(userTable.deletedAt)),
+  });
+
+  return result;
+};

@@ -5,6 +5,7 @@ import * as schema from "./db/schema";
 export type Bindings = {
   DB: AnyD1Database;
   APP_ENV: string;
+  JWT_SECRET: string;
   GOOGLE_GENAI_API_KEY: string;
 };
 

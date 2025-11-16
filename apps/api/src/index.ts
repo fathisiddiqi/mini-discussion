@@ -4,7 +4,7 @@ import { cors } from "hono/cors";
 import { HttpContext } from "./types";
 import { dbMiddleware, loggerMiddleware } from "./middleware";
 import { errorResponse } from "./response";
-import blogAPI from "./blog";
+import authAPI from "./auth";
 
 const app = new Hono<HttpContext>();
 app.use(cors());
@@ -18,7 +18,7 @@ app.get("/", (c) => {
 
 const apiV1 = app.basePath("/api/v1");
 
-apiV1.route("/blog", blogAPI);
+apiV1.route("/auth", authAPI);
 
 app.onError((err, c) => {
   return errorResponse(c as any, err);

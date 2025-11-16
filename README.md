@@ -77,7 +77,6 @@ Response
 ```csharp
 Payload
 {
-	name: string|required
 	username: string|required
 	password: string|min(8)|required
 }
