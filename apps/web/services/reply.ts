@@ -1,0 +1,55 @@
+import { httpClient, HttpResponse } from "@/lib/httpclient";
+import { queryClient } from "@/lib/queryclient";
+import { createReplySchema, ReplyResponse } from "@repo/schema";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import z from "zod";
+
+export const getRepliesByDiscussionId = async (id: number) => {
+  const result = await httpClient.get<HttpResponse<ReplyResponse[]>>(
+    `/discussions/${id}/replies`
+  );
+
+  return result.data.data;
+};
+
+export const createReply = async (
+  id: number,
+  data: z.infer<typeof createReplySchema>
+) => {
+  const result = await httpClient.post<HttpResponse<ReplyResponse>>(
+    `/discussions/${id}/replies`,
+    data,
+    {
+      headers: {
+        Authorization: `Bearer ${window.localStorage.getItem("authToken")}`,
+      },
+    }
+  );
+
+  return result.data.data;
+};
+
+export const useCreateReply = () => {
+  return useMutation({
+    mutationKey: ["createReply"],
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: z.infer<typeof createReplySchema>;
+    }) => createReply(id, data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: ["getRepliesOfDiscussions", data.discussionId],
+      });
+    },
+  });
+};
+
+export const useRepliesOfDiscussion = (id: number) => {
+  return useQuery({
+    queryKey: ["getRepliesOfDiscussions"],
+    queryFn: () => getRepliesByDiscussionId(id),
+  });
+};

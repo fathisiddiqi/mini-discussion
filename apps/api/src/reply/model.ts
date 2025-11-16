@@ -13,8 +13,11 @@ export const getsByDiscussionId = async (
     ),
     with: {
       createdBy: true,
-      discussion: true,
-      parent: true,
+      parent: {
+        with: {
+          createdBy: true,
+        },
+      },
     },
   });
 
@@ -29,8 +32,11 @@ export const getById = async (
     where: and(eq(dbSchema.replyTable.id, id)),
     with: {
       createdBy: true,
-      discussion: true,
-      parent: true,
+      parent: {
+        with: {
+          createdBy: true,
+        },
+      },
     },
   });
 

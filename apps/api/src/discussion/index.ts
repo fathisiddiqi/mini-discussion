@@ -128,7 +128,7 @@ discussionAPI.get(
   }
 );
 
-const mapDiscussionToResponse = (
+export const mapDiscussionToResponse = (
   discussion: Discussion & {
     createdBy: User;
   }

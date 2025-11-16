@@ -1,17 +1,24 @@
-import z from "zod";
 import { ReplyWithRelations } from "../db/schema";
-import { replyResponseSchema } from "@repo/schema";
 import { mapUserToResponse } from "../user";
+import { ReplyResponse } from "@repo/schema";
 
-export const mapRepliesToResponse = (replies: ReplyWithRelations[]) => {
+export const mapRepliesToResponse = (
+  replies: ReplyWithRelations[]
+): ReplyResponse[] => {
   const result = [];
-  const repliesMap: Record<
-    number,
-    ReplyWithRelations & { childrens: ReplyWithRelations[] }
-  > = {};
+  const repliesMap: Record<number, ReplyResponse> = {};
 
   for (const reply of replies) {
-    repliesMap[reply.id] = { ...reply, childrens: [] };
+    repliesMap[reply.id] = {
+      id: reply.id,
+      message: reply.message,
+      discussionId: reply.discussionId,
+      createdAt: reply.createdAt,
+      updatedAt: reply.updatedAt,
+      createdBy: mapUserToResponse(reply.createdBy!),
+      parent: reply.parent ? mapReplyToResponse(reply.parent) : undefined,
+      replies: [],
+    };
   }
 
   for (const reply of replies) {
@@ -19,9 +26,14 @@ export const mapRepliesToResponse = (replies: ReplyWithRelations[]) => {
     if (reply.parentId === null) {
       result.push(node);
     } else {
-      const parent = repliesMap[reply.parentId];
-      if (parent) {
-        parent.childrens.push(node);
+      let parent = repliesMap[reply.parentId];
+      if (parent && parent.replies) {
+        parent.replies.push(node);
+      } else {
+        parent = {
+          ...node,
+          replies: [node],
+        };
       }
     }
   }
@@ -31,12 +43,13 @@ export const mapRepliesToResponse = (replies: ReplyWithRelations[]) => {
 
 export const mapReplyToResponse = (
   reply: ReplyWithRelations
-): z.infer<typeof replyResponseSchema> => {
+): ReplyResponse => {
   return {
     id: reply.id,
-    parent: reply.parent ? mapReplyToResponse(reply.parent) : null,
+    parent: reply.parent ? mapReplyToResponse(reply.parent) : undefined,
     message: reply.message,
     createdBy: mapUserToResponse(reply.createdBy!),
+    discussionId: reply.discussionId,
     createdAt: reply.createdAt,
     updatedAt: reply.updatedAt,
   };
