@@ -15,7 +15,7 @@ import * as replyModel from "../reply/model";
 import { jwtMiddleware } from "../middleware";
 import { mapUserToResponse } from "../user";
 import { mapRepliesToResponse, mapReplyToResponse } from "../reply";
-import { ValidationError } from "../error";
+import { NotFoundError, ValidationError } from "../error";
 
 const discussionAPI = new Hono<HttpContext>();
 
@@ -83,12 +83,25 @@ discussionAPI.post(
   }),
   jwtMiddleware,
   async (c) => {
-    const discussion = c.req.valid("param");
+    const params = c.req.valid("param");
     const body = c.req.valid("json");
     const currentUser = c.get("currentUser");
+    const discussionId = Number(params.id);
+
+    const discussion = await discussionModel.getById(c.var.db, discussionId);
+    if (!discussion) {
+      throw new NotFoundError("discussion not found");
+    }
+
+    if (body.parentId) {
+      const replyFromParent = await replyModel.getById(c.var.db, body.parentId);
+      if (!replyFromParent) {
+        throw new NotFoundError("parent reply is not found");
+      }
+    }
 
     const newReply = await replyModel.create(c.var.db, {
-      discussionId: Number(discussion.id),
+      discussionId: Number(discussionId),
       parentId: body.parentId,
       message: body.message,
       createdById: currentUser.id,

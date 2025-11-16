@@ -1,4 +1,4 @@
-import { httpClient, HttpResponse } from "@/lib/httpclient";
+import { ErrorResponse, httpClient, HttpResponse } from "@/lib/httpclient";
 import z from "zod";
 import {
   createDiscussionSchema,
@@ -8,6 +8,8 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryclient";
 import { useAuthState } from "@/store/auth";
+import { AxiosError } from "axios";
+import { toast } from "sonner";
 
 export const getDiscussions = async (): Promise<
   z.infer<typeof discussionsResponseSchema>
@@ -48,6 +50,13 @@ export const useCreateDiscussion = () => {
       queryClient.invalidateQueries({
         queryKey: ["getDiscussions"],
       });
+    },
+    onError: (err) => {
+      const errParsed = err as AxiosError;
+
+      if (errParsed && errParsed.response?.data) {
+        toast.error((errParsed.response?.data as ErrorResponse).message);
+      }
     },
   });
 };
