@@ -6,7 +6,7 @@ We will building mini discussion pages which supports trees structure of replies
 
 ## Demo
 
-Visit this like to demo:
+Visit this like to demo: https://mini-discussion-web-production.apps-fathisiddiqi.workers.dev/
 
 ## Objective
 
@@ -141,15 +141,17 @@ Response
 
 **Create Reply**
 
-`POST /api/v1/replies`
+`POST /api/v1/discussions/:id/replies`
 
 ```csharp
 Header
 Authorization: Bearer <token>
 
+Params
+discussionId: number|required
+
 Payload
 {
-	discussionId: required|required
 	parentId: number|required
 	message: string|required
 }
@@ -180,7 +182,7 @@ Response
 		createdAt: string
 		updatedAt: string
 	}
-	childrens: [
+	replies: [
 		{
 			id: number
 			message: string
@@ -235,7 +237,7 @@ Response
 			createdAt: string
 			updatedAt: string
 		}
-		childrens: [
+		replies: [
 			{
 				id: number
 				message: string
@@ -258,3 +260,17 @@ Response
 	}
 ]
 ```
+
+## Pages & UI
+
+### Discussion
+
+- Create Discussion: Should have a text area and submit button for creating new discussion threads. Note: the submit button can be accessed if user authenticated.
+- List of Discussion: Should have a list of discussion threads as root node, the list should contains user name, avatar, date of created, content, and reply button. Note: the reply button can be accessed if user authenticated.
+- Treeview of Replies: Should have a treeview for show replies of the threads, the precedence should be follow as it parent.
+
+### Authentication
+
+- Register: should have a form for register at least username and password,
+- Login: should have a form for login at least username and password
+- Logout Button: Logout button should be shown as it user authenticated successfuly.
