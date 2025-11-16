@@ -1,135 +1,261 @@
-# Turborepo starter
+# Mini Discussion
 
-This Turborepo starter is maintained by the Turborepo core team.
+## Overview
 
-## Using this example
+We will building mini discussion pages which supports trees structure of replies. This system is almost same with social media, however has different fields due to our concept is about general discussion and not social media as spesific.
 
-Run the following command:
+## Demo
 
-```sh
-npx create-turbo@latest
+Visit this like to demo:
+
+## Objective
+
+**Goals:**
+
+- Create authentication system
+- Create discussion pages that support tree-schema replies
+
+**Non-functional:**
+
+- Security: Authentication
+- Performance:
+  - Get Discussion ≤ 100ms
+  - Create Discussion ≤ 100ms
+
+**Scope/Limitation:**
+
+- Allow public user to get all discussion and it’s tree
+- Allow authenticated user to create/update/delete their posts
+
+## Architecture
+
+**Serverless Architecture**
+
+We will use serverless architecture to deploy our app. The reason why use this technology due to our app is small and don’t need big any dependencies to setup server at first. Besides that, we can ease to manage and maintain the server at minimal cost and people. Technically, our app is not designed for realtime, but possibility to receive many request at first e.g get all discussions, and its replies will happen and as growth the app we don’t care about managing infrastructure.
+
+The first we should choose is the platform of deployment, we could choose cloudflare workers as our serverless server as the backend, the frontend we can choose for the cloudflare pages, then for the db we could choose d1 database as SQL-lite supported schema.
+
+![infra](./infra.png)
+
+**Tree structure replies**
+
+we could say that the replies in our app should support parent child, the common strategy for implementing this is using parent_id as foreign key on the db. Thus, each reply should has parent id, if parent id is null, the reply is a root.
+
+![Screenshot 2025-11-15 at 14.31.13.png](./tree-design.png)
+
+## Database Design
+
+As we said before, we will use SQLite for the database. That means we will use a relational database. Here is the design of our database
+
+![Screenshot 2025-11-16 at 08.49.07.png](./db-design.png)
+
+## API Design
+
+### Auth
+
+**Login**
+
+`POST /api/v1/auth/login`
+
+```csharp
+Payload
+{
+	username: string|required
+	password: string|required
+}
+
+Response
+{
+	token: string
+}
 ```
 
-## What's inside?
+**Register**
 
-This Turborepo includes the following packages/apps:
+`POST /api/v1/auth/register`
 
-### Apps and Packages
+```csharp
+Payload
+{
+	name: string|required
+	username: string|required
+	password: string|min(8)|required
+}
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+Response
+{
+	token: string
+}
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+### Discussion
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+**Create Discussion**
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+`POST /api/v1/discussions`
 
-### Develop
+```csharp
+Header
+Authorization: Bearer <token>
 
-To develop all apps and packages, run the following command:
+Payload
+{
+	content: string|required
+}
 
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+Response
+{
+	id: number
+	content: string
+	createdBy: {
+		id: number
+		name: string
+		username: string
+	}
+	createdAt: string
+	updatedAt: string
+}
 ```
 
-### Remote Caching
+**Get List Discussion**
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+`GET /api/v1/discussions`
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```csharp
+Response
+[
+	{
+		id: number
+		content: string
+		createdBy: {
+			id: number
+			name: string
+			username: string
+		}
+		createdAt: string
+		updatedAt: string
+	}
+]
 ```
 
-## Useful Links
+### Reply
 
-Learn more about the power of Turborepo:
+**Create Reply**
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+`POST /api/v1/replies`
+
+```csharp
+Header
+Authorization: Bearer <token>
+
+Payload
+{
+	discussionId: required|required
+	parentId: number|required
+	message: string|required
+}
+
+Response
+{
+	id: number
+	content: string
+	discussion: {
+		id: number
+		content: string
+		createdBy: {
+			id: number
+			name: string
+			username: string
+		}
+		createdAt: string
+		updatedAt: string
+	}
+	parent: {
+		id: number
+		message: string
+		createdBy: {
+			id: number
+			name: string
+			username: string
+		}
+		createdAt: string
+		updatedAt: string
+	}
+	childrens: [
+		{
+			id: number
+			message: string
+			createdBy: {
+				id: number
+				name: string
+				username: string
+			}
+			createdAt: string
+			updatedAt: string
+		}
+	]
+	createdBy: {
+		id: number
+		name: string
+		username: string
+	}
+	createdAt: string
+	updatedAt: string
+}
+```
+
+**Get Replies of Discussion**
+
+`GET /api/v1/discussions/:id/replies`
+
+```csharp
+Response
+[
+	{
+		id: number
+		content: string
+		discussion: {
+			id: number
+			content: string
+			createdBy: {
+				id: number
+				name: string
+				username: string
+			}
+			createdAt: string
+			updatedAt: string
+		}
+		parent: {
+			id: number
+			message: string
+			createdBy: {
+				id: number
+				name: string
+				username: string
+			}
+			createdAt: string
+			updatedAt: string
+		}
+		childrens: [
+			{
+				id: number
+				message: string
+				createdBy: {
+					id: number
+					name: string
+					username: string
+				}
+				createdAt: string
+				updatedAt: string
+			}
+		]
+		createdBy: {
+			id: number
+			name: string
+			username: string
+		}
+		createdAt: string
+		updatedAt: string
+	}
+]
+```
